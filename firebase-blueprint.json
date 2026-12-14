@@ -1,0 +1,154 @@
+{
+  "entities": {
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "Online admission application submitted by a prospective student to Bliss Academy.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID." },
+        "referenceCode": { "type": "string", "description": "Unique human-readable application reference code." },
+        "studentName": { "type": "string", "description": "Full name of the prospective student." },
+        "dob": { "type": "string", "description": "Date of birth or age label." },
+        "studentPhone": { "type": "string", "description": "Student mobile number." },
+        "email": { "type": "string", "description": "Student contact email." },
+        "currentSchool": { "type": "string", "description": "Current school or college name." },
+        "courseName": { "type": "string", "description": "Selected course or coaching program." },
+        "currentClass": { "type": "string", "description": "Current academic class or standard." },
+        "preferredBatch": {
+          "type": "string",
+          "enum": ["Morning Batch", "Afternoon Batch", "Evening Batch", "Flexible / Any Batch"]
+        },
+        "goals": { "type": "string", "description": "Optional academic goals or questions." },
+        "guardianName": { "type": "string", "description": "Parent or guardian full name." },
+        "guardianPhone": { "type": "string", "description": "Parent or guardian phone number." },
+        "address": { "type": "string", "description": "Residential area and city." },
+        "referralSource": { "type": "string", "description": "How the student heard about Bliss Academy." },
+        "status": {
+          "type": "string",
+          "enum": ["Submitted", "Under Review", "Confirmed", "Withdrawn"]
+        },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "referenceCode",
+        "studentName",
+        "dob",
+        "studentPhone",
+        "email",
+        "currentSchool",
+        "courseName",
+        "currentClass",
+        "preferredBatch",
+        "goals",
+        "guardianName",
+        "guardianPhone",
+        "address",
+        "referralSource",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TestSchedule": {
+      "title": "TestSchedule",
+      "description": "Upcoming or completed exam/test entry in a student's Bliss Academy Portal.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID." },
+        "title": { "type": "string", "description": "Test title." },
+        "subject": { "type": "string", "description": "Subject name." },
+        "examDateLabel": { "type": "string", "description": "Formatted exam date." },
+        "timeSlot": { "type": "string", "description": "Exam time slot." },
+        "syllabus": { "type": "string", "description": "Topics and syllabus covered." },
+        "completed": { "type": "boolean", "description": "Whether the student has completed this test." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "examDateLabel",
+        "timeSlot",
+        "syllabus",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyNote": {
+      "title": "StudyNote",
+      "description": "Downloadable study sheet or personal revision note in a student's Bliss Academy Portal.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID." },
+        "title": { "type": "string", "description": "Note title." },
+        "subject": { "type": "string", "description": "Subject name." },
+        "chapter": { "type": "string", "description": "Chapter or unit label." },
+        "contentBody": { "type": "string", "description": "Full downloadable text content of the study note." },
+        "fileTag": { "type": "string", "description": "Material type tag such as Revision Sheet or Formula Bank." },
+        "bookmarked": { "type": "boolean", "description": "Whether the note is bookmarked by the student." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "title",
+        "subject",
+        "chapter",
+        "contentBody",
+        "fileTag",
+        "bookmarked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProgressRecord": {
+      "title": "ProgressRecord",
+      "description": "Academic test score entry for tracking student progress over time.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated owner UID." },
+        "subject": { "type": "string", "description": "Subject name." },
+        "testName": { "type": "string", "description": "Assessment or test name." },
+        "scoreObtained": { "type": "number", "description": "Marks scored by the student." },
+        "maxScore": { "type": "number", "description": "Maximum marks possible." },
+        "dateLabel": { "type": "string", "description": "Date of the test." },
+        "remarks": { "type": "string", "description": "Self-reflection or teacher feedback." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "subject",
+        "testName",
+        "scoreObtained",
+        "maxScore",
+        "dateLabel",
+        "remarks",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/admissionApplications/{applicationId}": {
+      "schema": { "$ref": "#/entities/AdmissionApplication" },
+      "description": "Per-user admission applications submitted via the 4-step admission form."
+    },
+    "/users/{userId}/testSchedules/{testId}": {
+      "schema": { "$ref": "#/entities/TestSchedule" },
+      "description": "Per-user test schedule entries in the Student Portal."
+    },
+    "/users/{userId}/studyNotes/{noteId}": {
+      "schema": { "$ref": "#/entities/StudyNote" },
+      "description": "Per-user study notes and revision sheets in the Student Portal."
+    },
+    "/users/{userId}/progressRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/ProgressRecord" },
+      "description": "Per-user academic test scores and progress logs in the Student Portal."
+    }
+  }
+}

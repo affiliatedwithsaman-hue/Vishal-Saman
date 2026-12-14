@@ -1,0 +1,223 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- GLOBAL PRIMITIVES ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- ENTITY VALIDATION BLUEPRINTS ---
+
+    function isValidAdmissionApplication(data) {
+      return data.keys().hasAll([
+               'userId', 'referenceCode', 'studentName', 'dob', 'studentPhone',
+               'email', 'currentSchool', 'courseName', 'currentClass', 'preferredBatch',
+               'goals', 'guardianName', 'guardianPhone', 'address', 'referralSource',
+               'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'referenceCode', 'studentName', 'dob', 'studentPhone',
+               'email', 'currentSchool', 'courseName', 'currentClass', 'preferredBatch',
+               'goals', 'guardianName', 'guardianPhone', 'address', 'referralSource',
+               'status', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.referenceCode is string && data.referenceCode.size() >= 1 && data.referenceCode.size() <= 40 &&
+             data.studentName is string && data.studentName.size() >= 2 && data.studentName.size() <= 100 &&
+             data.dob is string && data.dob.size() >= 1 && data.dob.size() <= 30 &&
+             data.studentPhone is string && data.studentPhone.size() >= 7 && data.studentPhone.size() <= 20 &&
+             data.email is string && data.email.size() >= 3 && data.email.size() <= 120 &&
+             data.currentSchool is string && data.currentSchool.size() <= 120 &&
+             data.courseName is string && data.courseName.size() >= 2 && data.courseName.size() <= 120 &&
+             data.currentClass is string && data.currentClass.size() >= 1 && data.currentClass.size() <= 60 &&
+             data.preferredBatch in ['Morning Batch', 'Afternoon Batch', 'Evening Batch', 'Flexible / Any Batch'] &&
+             data.goals is string && data.goals.size() <= 500 &&
+             data.guardianName is string && data.guardianName.size() >= 2 && data.guardianName.size() <= 100 &&
+             data.guardianPhone is string && data.guardianPhone.size() >= 7 && data.guardianPhone.size() <= 20 &&
+             data.address is string && data.address.size() >= 3 && data.address.size() <= 250 &&
+             data.referralSource is string && data.referralSource.size() >= 1 && data.referralSource.size() <= 80 &&
+             data.status in ['Submitted', 'Under Review', 'Confirmed', 'Withdrawn'] &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidTestSchedule(data) {
+      return data.keys().hasAll([
+               'userId', 'title', 'subject', 'examDateLabel', 'timeSlot',
+               'syllabus', 'completed', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'subject', 'examDateLabel', 'timeSlot',
+               'syllabus', 'completed', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+             data.examDateLabel is string && data.examDateLabel.size() >= 2 && data.examDateLabel.size() <= 40 &&
+             data.timeSlot is string && data.timeSlot.size() >= 2 && data.timeSlot.size() <= 40 &&
+             data.syllabus is string && data.syllabus.size() <= 500 &&
+             data.completed is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidStudyNote(data) {
+      return data.keys().hasAll([
+               'userId', 'title', 'subject', 'chapter', 'contentBody',
+               'fileTag', 'bookmarked', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'title', 'subject', 'chapter', 'contentBody',
+               'fileTag', 'bookmarked', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+             data.chapter is string && data.chapter.size() >= 1 && data.chapter.size() <= 100 &&
+             data.contentBody is string && data.contentBody.size() >= 5 && data.contentBody.size() <= 8000 &&
+             data.fileTag is string && data.fileTag.size() >= 1 && data.fileTag.size() <= 40 &&
+             data.bookmarked is bool &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidProgressRecord(data) {
+      return data.keys().hasAll([
+               'userId', 'subject', 'testName', 'scoreObtained', 'maxScore',
+               'dateLabel', 'remarks', 'createdAt', 'updatedAt'
+             ]) &&
+             data.keys().hasOnly([
+               'userId', 'subject', 'testName', 'scoreObtained', 'maxScore',
+               'dateLabel', 'remarks', 'createdAt', 'updatedAt'
+             ]) &&
+             data.userId is string && data.userId == request.auth.uid && data.userId.size() <= 128 &&
+             data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+             data.testName is string && data.testName.size() >= 2 && data.testName.size() <= 120 &&
+             data.maxScore is number && data.maxScore > 0 && data.maxScore <= 1000 &&
+             data.scoreObtained is number && data.scoreObtained >= 0 && data.scoreObtained <= data.maxScore &&
+             data.dateLabel is string && data.dateLabel.size() >= 2 && data.dateLabel.size() <= 40 &&
+             data.remarks is string && data.remarks.size() <= 300 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- USER-SCOPED COLLECTIONS ---
+
+    match /users/{userId} {
+      // Admission Applications (PII strictly isolated to owner)
+      match /admissionApplications/{applicationId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(applicationId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(applicationId) &&
+                         isValidAdmissionApplication(incoming()) &&
+                         incoming().status == 'Submitted';
+        allow update: if isValidAdmissionApplication(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(applicationId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         existing().status != 'Withdrawn' &&
+                         existing().status != 'Confirmed' && (
+                           // Action: Withdraw submitted application
+                           incoming().status == 'Withdrawn' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(applicationId);
+      }
+
+      // Student Portal: Test Schedules
+      match /testSchedules/{testId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(testId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(testId) &&
+                         isValidTestSchedule(incoming());
+        allow update: if isValidTestSchedule(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(testId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           // Action: Toggle completion
+                           incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt']) ||
+                           // Action: Edit test schedule details
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'examDateLabel', 'timeSlot', 'syllabus', 'completed', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(testId);
+      }
+
+      // Student Portal: Study Notes
+      match /studyNotes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(noteId) &&
+                         isValidStudyNote(incoming());
+        allow update: if isValidStudyNote(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(noteId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           // Action: Toggle bookmark
+                           incoming().diff(existing()).affectedKeys().hasOnly(['bookmarked', 'updatedAt']) ||
+                           // Action: Edit note content
+                           incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'chapter', 'contentBody', 'fileTag', 'bookmarked', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(noteId);
+      }
+
+      // Student Portal: Academic Progress Records
+      match /progressRecords/{recordId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(recordId);
+        allow list: if isOwner(userId) && isValidId(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(recordId) &&
+                         isValidProgressRecord(incoming());
+        allow update: if isValidProgressRecord(incoming()) &&
+                         isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(recordId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt && (
+                           // Action: Edit progress score record
+                           incoming().diff(existing()).affectedKeys().hasOnly(['subject', 'testName', 'scoreObtained', 'maxScore', 'dateLabel', 'remarks', 'updatedAt'])
+                         );
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(recordId);
+      }
+    }
+  }
+}

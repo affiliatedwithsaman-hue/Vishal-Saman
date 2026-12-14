@@ -1,0 +1,31 @@
+<resources>
+    <string name="app_name">Bliss Academy</string>
+    <string name="institute_tagline">Educational Institution · Junagadh, Gujarat</string>
+    <string name="institute_rating_summary">4.3 ★ · 132 Google Reviews</string>
+    <string name="institute_phone_display">0285 267 0215</string>
+    <string name="institute_address_full">Saffron complex, 2nd floor, near reliance mall, Gujarat 362001</string>
+
+    <!-- Navigation Destinations -->
+    <string name="nav_home">Home</string>
+    <string name="nav_courses">Courses</string>
+    <string name="nav_admission">Admission</string>
+    <string name="nav_portal">Portal</string>
+    <string name="nav_contact">Contact</string>
+
+    <!-- Primary Actions -->
+    <string name="action_call_now">Call Now</string>
+    <string name="action_whatsapp">WhatsApp</string>
+    <string name="action_get_admission">Get Admission</string>
+    <string name="action_get_directions">Get Directions</string>
+    <string name="action_sign_in_google">Sign in with Google</string>
+    <string name="action_sign_out">Sign Out</string>
+    <string name="action_export_html">Export Single-File Website (index.html)</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_hero_campus">Bliss Academy sunlit academic study hall</string>
+    <string name="cd_academy_emblem">Bliss Academy academic crest</string>
+    <string name="cd_gallery_classroom">Modern coaching classroom</string>
+    <string name="cd_gallery_mentorship">Small-group doubt-solving mentorship table</string>
+    <string name="cd_gallery_library">Academic study materials and reading room</string>
+    <string name="cd_close_dialog">Close dialog</string>
+</resources>

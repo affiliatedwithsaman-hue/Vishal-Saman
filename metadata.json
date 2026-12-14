@@ -1,0 +1,6 @@
+{
+  "name": "Bliss Academy",
+  "description": "Coaching institute app for Bliss Academy in Junagadh featuring verified details, a 4-step online admission form, and a Student Portal.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
